@@ -1031,6 +1031,18 @@
         width: 100%;
         border-radius: 50%;
         overflow: hidden;
+        /* The illustration is an SVG that carries its own animation and a
+           1.04 scale, so the browser puts it on its own compositing layer.
+           Safari (mostly on iPhone) then drops the rounded clip and the
+           picture shows as a bare rectangle behind the gold oval. These
+           three keep the ellipse honest: an explicit elliptical clip, the
+           old WebKit mask hack that forces the radius clip on composited
+           children, and paint containment. */
+        -webkit-clip-path: ellipse(50% 50% at 50% 50%);
+        clip-path: ellipse(50% 50% at 50% 50%);
+        -webkit-mask-image: -webkit-radial-gradient(white, black);
+        isolation: isolate;
+        contain: paint;
       }
       .portrait__scene {
         display: block;

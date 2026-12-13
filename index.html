@@ -541,9 +541,13 @@
         padding: 7px;
         border-radius: 50%;
         background: linear-gradient(168deg, var(--gold-hi) 0%, var(--gold) 46%, #96702f 100%);
+        /* The hairline used to be a second, spread-only outer shadow. On
+           iPhone Safari a spread-only shadow around a composited child gets
+           painted as a flat filled rectangle instead of a 1px ring, so a pale
+           beige plate showed up behind the oval. Inset can never leak out. */
         box-shadow:
           0 18px 40px rgba(92, 58, 62, 0.2),
-          0 0 0 1px rgba(184, 147, 74, 0.35);
+          inset 0 0 0 1px rgba(184, 147, 74, 0.35);
       }
       .portrait__arch::after {
         content: "";
@@ -988,6 +992,56 @@
         }
       }
 
+      /* The Arabic signature is the same line as real shaped outlines, so the
+         joins survive. Each letter is clipped to nothing and then inked in,
+         right to left, on the stroke order Arabic is actually written in. */
+      .credit-write {
+        display: none;
+        color: #8a5a34;
+        fill: currentColor;
+        overflow: visible;
+      }
+      html[lang="ar"] .credit {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      html[lang="ar"] .credit-wrap {
+        position: relative;
+        font-size: clamp(27px, 7.6vw, 34px);
+      }
+      html[lang="ar"] .credit-write {
+        display: block;
+        height: 1.29em;
+        width: auto;
+        margin: 0.1em auto 0.34em;
+      }
+      .credit-write.is-armed:not(.is-writing) .gl {
+        clip-path: inset(0 0 0 100%);
+      }
+      .credit-write.is-writing .gl {
+        animation: inkWrite var(--dur, 300ms) cubic-bezier(0.33, 0.72, 0.2, 1) both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+      }
+      @keyframes inkWrite {
+        from { clip-path: inset(0 0 0 100%); }
+        to { clip-path: inset(0 0 0 0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .credit-write.is-armed .gl,
+        .credit-write.is-writing .gl {
+          clip-path: none;
+          animation: none;
+        }
+      }
+
       /* built-by credit, at the very bottom of the page */
       .built-by {
         position: relative;
@@ -1031,18 +1085,14 @@
         width: 100%;
         border-radius: 50%;
         overflow: hidden;
-        /* The illustration is an SVG that carries its own animation and a
-           1.04 scale, so the browser puts it on its own compositing layer.
-           Safari (mostly on iPhone) then drops the rounded clip and the
-           picture shows as a bare rectangle behind the gold oval. These
-           three keep the ellipse honest: an explicit elliptical clip, the
-           old WebKit mask hack that forces the radius clip on composited
-           children, and paint containment. */
+        /* An explicit elliptical clip keeps the picture inside the oval even
+           when the animated SVG sits on its own compositing layer. The extra
+           WebKit mask/contain hacks that used to live here only forced more
+           compositing (which is what dragged the pale plate in), so they are
+           gone. */
         -webkit-clip-path: ellipse(50% 50% at 50% 50%);
         clip-path: ellipse(50% 50% at 50% 50%);
-        -webkit-mask-image: -webkit-radial-gradient(white, black);
         isolation: isolate;
-        contain: paint;
       }
       .portrait__scene {
         display: block;
@@ -2116,7 +2166,10 @@
       </footer>
     </main>
 
-    <p class="credit" data-i18n="credit">With love, Ahmed &amp; Menna Allah</p>
+    <div class="credit-wrap">
+      <p class="credit" data-i18n="credit">With love, Ahmed &amp; Menna Allah</p>
+      <svg class="credit-write" viewBox="0 0 6863.3 1281.8" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true" focusable="false" fill="currentColor" style="--dur:300ms"><g class="gl" style="--d:1805"><path transform="translate(18.0 980.8) scale(1 -1)" d="M78 135Q92 135 104 139Q152 153 184 189L197 0L271 138L253 401Q253 466 216 481Q212 483 207 484Q202 485 197 485Q168 485 130 450Q117 438 89 398Q64 363 40 317Q15 271 4 225Q3 218 2 212Q0 205 0 199Q0 179 13 164Q26 150 44 142Q62 135 78 135ZM171 288Q171 283 170 278Q170 273 169 268Q161 266 154 264Q146 263 138 263Q114 263 96 272Q77 282 69 297Q64 305 64 311Q64 318 70 325Q76 333 84 340Q91 347 100 354Q111 364 126 364Q155 364 163 341Q171 318 171 288Z"/></g><g class="gl" style="--d:1710"><path transform="translate(211.0 980.8) scale(1 -1)" d="M211 482 233 177Q185 152 22 129L0 0Q42 11 76 19Q109 27 134 34Q185 47 237 125L247 0L319 106L285 604Z"/></g><g class="gl" style="--d:1615"><path transform="translate(458.0 980.8) scale(1 -1)" d="M243 182Q199 163 154 152Q132 147 100 142Q67 136 23 129L1 4L0 0Q140 34 176 53Q277 107 306 221Q312 243 316 272Q319 300 317 329L299 662L225 544Q229 471 233 414Q237 358 240 304Q243 249 243 182Z"/></g><g class="gl" style="--d:1520"><path transform="translate(791.0 980.8) scale(1 -1)" d="M73 569 101 144 175 262 147 687Z"/></g><g class="gl" style="--d:1425"><path transform="translate(1374.0 352.8) scale(1 -1)" d="M65 -37 125 82Q77 73 29 64Q-19 55 -67 46L-127 -73Q-79 -64 -31 -55Q17 -46 65 -37Z"/></g><g class="gl" style="--d:1425"><path transform="translate(1185.0 980.8) scale(1 -1)" d="M78 135Q92 135 104 139Q152 153 184 189L197 0L271 138L253 401Q253 466 216 481Q212 483 207 484Q202 485 197 485Q168 485 130 450Q117 438 89 398Q64 363 40 317Q15 271 4 225Q3 218 2 212Q0 205 0 199Q0 179 13 164Q26 150 44 142Q62 135 78 135ZM171 288Q171 283 170 278Q170 273 169 268Q161 266 154 264Q146 263 138 263Q114 263 96 272Q77 282 69 297Q64 305 64 311Q64 318 70 325Q76 333 84 340Q91 347 100 354Q111 364 126 364Q155 364 163 341Q171 318 171 288Z"/></g><g class="gl" style="--d:1330"><path transform="translate(1593.0 606.8) scale(1 -1)" d="M79 13 8 79Q-12 54 -33 28Q-54 2 -74 -24L-3 -90Q18 -64 38 -38Q59 -13 79 13Z"/></g><g class="gl" style="--d:1330"><path transform="translate(1378.0 980.8) scale(1 -1)" d="M205 24H206Q231 51 249 84Q267 117 280 150Q292 182 299 205Q301 207 300 216Q299 226 295 218Q290 205 278 190Q265 174 246 166Q226 157 192 150Q159 144 123 139Q87 134 58 131Q30 128 21 127L0 0Q29 3 68 9Q106 15 143 23Q180 31 203 41Q202 36 202 30Q201 23 205 24Z"/></g><g class="gl" style="--d:1235"><path transform="translate(1576.0 958.8) scale(1 -1)" d="M196 165Q114 140 22 129L0 0Q67 16 126 31Q184 46 239 74Q301 105 330 140Q349 163 359 178Q369 193 376 213Q382 233 389 270Q397 308 350 309Q302 311 285 305Q259 305 234 250Q221 222 212 200Q203 179 196 165Z"/></g><g class="gl" style="--d:1140"><path transform="translate(1981.0 980.8) scale(1 -1)" d="M230 8Q284 18 334 54Q383 91 420 142Q458 193 476 250Q495 307 489 360Q483 414 444 453Q435 462 418 468Q400 474 389 461Q365 434 350 400Q336 366 319 333Q312 318 311 302Q310 285 321 272Q334 258 362 256Q389 253 413 258Q418 251 422 238Q425 226 420 221Q405 204 386 190Q367 176 344 167Q258 132 170 99Q82 66 4 22Q0 20 0 14Q0 9 5 8Q60 3 118 0Q175 -2 230 8Z"/></g><g class="gl" style="--d:1045"><path transform="translate(2618.0 980.8) scale(1 -1)" d="M374 164Q366 164 360 158Q339 139 311 134Q237 122 158 116Q80 111 10 94Q0 91 0 86Q0 84 3 81Q16 70 78 43Q110 30 130 22Q149 14 157 12Q195 0 227 0Q261 0 282 14Q302 28 321 56Q332 74 346 92Q360 110 376 122Q390 127 390 147Q390 154 386 159Q382 164 374 164Z"/></g><g class="gl" style="--d:950"><path transform="translate(2956.0 932.8) scale(1 -1)" d="M35 9Q55 -2 90 -0Q125 1 168 11Q211 21 254 37Q297 53 333 71Q363 86 392 106Q420 126 440 151Q461 177 470 204Q480 230 487 267Q495 305 448 306Q425 307 414 306Q402 306 383 303Q373 302 368 298Q362 293 354 282Q336 257 322 224Q308 191 294 162Q265 148 226 139Q186 130 148 128Q110 126 87 133Q70 138 61 158Q52 178 55 200Q57 213 47 200Q45 197 35 181Q25 165 15 142Q5 119 0 94Q-4 68 3 46Q10 23 35 9Z"/></g><g class="gl" style="--d:855"><path transform="translate(3296.0 672.8) scale(1 -1)" d="M243 250Q102 205 71 161Q44 121 30 84Q16 48 0 2L21 0Q35 35 70 60Q105 84 146 97Q184 109 230 130Q276 150 307 163Q384 196 442 256Q500 317 528 399Q534 417 538 436Q541 454 541 471Q541 506 513 518Q465 538 397 527Q330 517 297 494Q255 464 234 392Q213 320 243 250ZM337 287Q321 307 309 330Q297 352 287 377Q310 396 383 403Q457 411 471 367Q446 343 409 322Q372 302 337 287Z"/></g><g class="gl" style="--d:760"><path transform="translate(3984.0 189.8) scale(1 -1)" d="M58 152Q58 151 58 152Q58 152 58 152Q51 149 44 146Q38 143 32 138Q22 131 4 112Q-13 93 -28 70Q-44 47 -48 27Q-51 7 -32 -4Q-24 -8 -13 -13Q-2 -18 6 -23Q11 -26 7 -29Q3 -32 1 -34Q-21 -46 -45 -56Q-69 -66 -92 -77Q-65 -72 -39 -68Q-13 -63 10 -47Q38 -27 49 0Q60 27 39 40Q28 48 12 52Q-3 55 -12 65Q-1 81 15 88Q31 94 37 107Z"/></g><g class="gl" style="--d:760"><path transform="translate(3863.0 980.8) scale(1 -1)" d="M73 569 101 144 175 262 147 687Z"/></g><g class="gl" style="--d:665"><path transform="translate(4257.0 980.8) scale(1 -1)" d="M127 0Q172 0 194 38Q217 75 220 143Q220 149 215 152Q210 155 205 150Q174 120 156 120Q137 119 128 138Q120 157 119 187Q118 217 122 250Q126 283 133 308Q146 356 153 384Q160 412 161 419L130 389Q105 319 86 250Q67 182 62 128Q56 70 76 35Q96 0 127 0Z"/></g><g class="gl" style="--d:570"><path transform="translate(4777.0 1173.8) scale(1 -1)" d="M79 13 8 79Q-12 54 -33 28Q-54 2 -74 -24L-3 -90Q18 -64 38 -38Q59 -13 79 13Z"/></g><g class="gl" style="--d:570"><path transform="translate(4535.0 980.8) scale(1 -1)" d="M489 43Q488 39 488 36Q487 33 487 31Q487 26 490 26H491Q528 65 551 118Q562 144 572 167Q581 190 585 206Q585 207 586 213Q586 219 585 223Q584 227 581 220Q574 205 562 192Q551 178 537 170Q511 157 474 148Q438 140 400 135Q362 130 332 128Q302 127 288 127Q201 127 154 141Q106 155 88 182Q70 208 71 243Q73 274 82 304Q92 333 110 367Q117 384 108 388Q98 392 90 379Q72 350 54 316Q36 283 19 245Q0 201 0 159Q0 111 21 80Q42 50 74 34Q107 17 142 10Q176 3 204 2Q233 0 245 0Q287 0 332 6Q378 12 420 22Q461 32 489 43Z"/></g><g class="gl" style="--d:475"><path transform="translate(5027.0 954.8) scale(1 -1)" d="M393 238Q258 160 27 130V129H25H24L0 0Q3 1 9 2Q15 4 23 5Q340 86 413 197Q435 231 452 261Q469 291 486 331Q498 358 479 372Q453 392 383 403Q314 414 282 412Q269 384 255 356Q241 329 228 300Q221 282 229 281Q249 276 293 275Q311 275 336 273Q361 271 381 265Q401 259 404 247Q401 242 393 238Z"/></g><g class="gl" style="--d:380"><path transform="translate(5301.0 584.8) scale(1 -1)" d="M91 77Q75 67 50 58Q26 48 7 42L0 25L98 0Q139 55 154 114Q161 140 164 167Q168 194 166 222L149 512L75 395Q80 322 85 238Q90 154 91 77Z"/></g><g class="gl" style="--d:285"><path transform="translate(5526.0 980.8) scale(1 -1)" d="M73 569 101 144 175 262 147 687Z"/></g><g class="gl" style="--d:190"><path transform="translate(5920.0 980.8) scale(1 -1)" d="M328 666 356 223Q308 183 238 158Q169 134 86 149Q54 163 43 186Q32 209 35 237Q38 265 50 294Q61 323 75 350Q89 377 98 398Q105 416 99 418Q93 421 87 409Q32 309 12 236Q-7 162 1 112Q9 63 36 36Q64 8 104 2Q144 -4 188 8Q233 21 276 51Q318 81 349 126Q386 179 407 240Q428 302 428 366Q428 366 426 391Q425 416 422 457Q420 498 417 546Q414 594 411 642Q408 689 406 727Q403 765 402 784Z"/></g><g class="gl" style="--d:95"><path transform="translate(6280.0 769.8) scale(1 -1)" d="M226 450Q281 482 330 510Q379 538 428 566Q478 593 532 625L565 742Q567 757 554 749Q499 717 450 689Q401 661 352 633Q303 605 248 573L215 457Q212 442 226 450ZM191 62Q251 105 296 203Q320 256 320 311Q320 369 276 414Q251 440 224 440Q197 441 172 426Q147 412 126 390Q106 369 92 350Q79 334 70 319Q60 304 52 293L55 248Q106 328 174 290Q241 253 237 172Q198 154 154 144Q111 133 62 128L0 6Q0 0 8 0Q11 1 17 1Q70 7 115 24Q160 40 191 62Z"/></g><g class="gl" style="--d:0"><path transform="translate(6610.0 905.8) scale(1 -1)" d="M79 13 8 79Q-12 54 -33 28Q-54 2 -74 -24L-3 -90Q18 -64 38 -38Q59 -13 79 13Z"/></g><g class="gl" style="--d:0"><path transform="translate(6447.0 769.8) scale(1 -1)" d="M301 245 298 247Q273 178 221 160Q196 151 146 144Q95 138 18 134L0 0Q142 9 201 43Q248 69 274 136Q287 168 294 196Q301 223 301 245Z"/></g></svg>
+    </div>
 
     <div class="built-by">
       <span class="built-by__label">Built by</span>
@@ -2186,47 +2239,113 @@
     </script>
     <script>
       (function () {
+        var wrap = document.querySelector(".credit-wrap");
         var el = document.querySelector(".credit");
-        if (!el || !("IntersectionObserver" in window)) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var txt = el.textContent.trim();
-        el.textContent = "";
-        var frag = document.createDocumentFragment();
-        var idx = 0;
-        txt.split(/(\s+)/).forEach(function (part) {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            frag.appendChild(document.createTextNode(" "));
-            idx++;
-            return;
+        var sig = document.querySelector(".credit-write");
+        if (!el) return;
+
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var io = null;
+        var started = false;
+
+        /* Latin gets its letters split so they can fade up one by one. Arabic
+           letters must stay joined, so the Arabic signature is the pre-shaped
+           SVG beside this paragraph — the text here just stays as the readable
+           copy for screen readers. */
+        function build() {
+          el.classList.remove("is-ready", "is-typing");
+          if (sig) sig.classList.remove("is-armed", "is-writing");
+          if (reduce) return;
+          if (document.documentElement.lang === "ar") return;
+          var txt = el.textContent.trim();
+          el.textContent = "";
+          var frag = document.createDocumentFragment();
+          var idx = 0;
+          txt.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(" "));
+              idx++;
+              return;
+            }
+            var word = document.createElement("span");
+            word.className = "w";
+            for (var i = 0; i < part.length; i++) {
+              var sp = document.createElement("span");
+              sp.className = "ch";
+              sp.style.setProperty("--i", idx++);
+              sp.textContent = part.charAt(i);
+              word.appendChild(sp);
+            }
+            frag.appendChild(word);
+          });
+          el.appendChild(frag);
+          el.classList.add("is-ready");
+        }
+
+        function start() {
+          if (reduce) return;
+          if (document.documentElement.lang === "ar") {
+            if (sig) {
+              sig.classList.remove("is-writing");
+              void sig.getBoundingClientRect();
+              sig.classList.add("is-writing");
+            }
+          } else {
+            el.classList.add("is-typing");
           }
-          var word = document.createElement("span");
-          word.className = "w";
-          for (var i = 0; i < part.length; i++) {
-            var sp = document.createElement("span");
-            sp.className = "ch";
-            sp.style.setProperty("--i", idx++);
-            sp.textContent = part.charAt(i);
-            word.appendChild(sp);
+        }
+
+        /* Nothing runs on a clock: the signature only comes to life while it is
+           actually on screen, so nobody scrolls down to find it already
+           written. A plain rect check backs up the observer for the last line
+           of the page, where a strict threshold can never be met. */
+        function inView() {
+          var r = (wrap || el).getBoundingClientRect();
+          var h = window.innerHeight || document.documentElement.clientHeight;
+          return r.top < h * 0.88 && r.bottom > h * 0.02;
+        }
+
+        function onScroll() {
+          if (started || !inView()) return;
+          started = true;
+          start();
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+        }
+
+        function watch() {
+          if (io) io.disconnect();
+          started = false;
+          if (reduce) return;
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+          if (sig) sig.classList.add("is-armed");
+          if ("IntersectionObserver" in window) {
+            io = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (e) {
+                  if (!e.isIntersecting || started) return;
+                  started = true;
+                  start();
+                  io.disconnect();
+                });
+              },
+              { threshold: 0.35, rootMargin: "0px 0px -4% 0px" }
+            );
+            io.observe(wrap || el);
+            window.addEventListener("scroll", onScroll, { passive: true });
+            window.addEventListener("resize", onScroll, { passive: true });
+          } else {
+            start();
           }
-          frag.appendChild(word);
-        });
-        el.appendChild(frag);
-        el.classList.add("is-ready");
-        var io = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (e) {
-              if (!e.isIntersecting) return;
-              el.classList.add("is-typing");
-              io.disconnect();
-            });
-          },
-          { threshold: 0.45 }
-        );
-        io.observe(el);
-        setTimeout(function () {
-          el.classList.add("is-typing");
-        }, 8000);
+        }
+
+        window.__armCredit = function () {
+          build();
+          watch();
+        };
+        window.__armCredit();
       })();
     </script>
       <script>
@@ -2731,6 +2850,7 @@
           }
 
           if (window.__cdTick) window.__cdTick();
+          if (window.__armCredit) window.__armCredit();
         }
 
         if (btn) {
